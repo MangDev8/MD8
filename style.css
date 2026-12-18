@@ -58,8 +58,9 @@ nav {
   background: linear-gradient(90deg, #FF7A00, #007BFF);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  letter-spacing: 1.9px;
+  letter-spacing: 1.3px;
 }
+
 
 .menu-icon {
   font-size: 28px;

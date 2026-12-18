@@ -8,49 +8,7 @@ let currentProjectId = null;
 
 // ============ DATA DEFAULT ============
 function getDefaultProjects() {
-    return [
-        {
-            id: 1,
-            title: 'Speaker Bluetooth Portable',
-            category: 'PROJECT',
-            description: `<h4>📌 Deskripsi</h4>
-<p>Ini adalah <strong>contoh proyek</strong> speaker bluetooth portabel.</p>
-<img src="https://via.placeholder.com/600x300?text=Speaker+BT" alt="Ilustrasi Speaker">
-<h4>🔧 Komponen</h4>
-<ul>
-  <li>Baterai 18650 (2x)</li>
-  <li>Modul Bluetooth MH-M18</li>
-  <li>Speaker 3W 4Ω</li>
-  <li>BMS 2S</li>
-</ul>
-<h4>📝 Cara Membuat</h4>
-<p>Rangkai semua komponen sesuai skema.</p>`,
-            images: [
-                'https://via.placeholder.com/400x220?text=Speaker+BT+1',
-                'https://via.placeholder.com/400x220?text=Speaker+BT+2'
-            ],
-            views: 25
-        },
-        {
-            id: 2,
-            title: 'Lampu Taman Solar Otomatis',
-            category: 'PLTS',
-            description: `<h4>📌 Deskripsi</h4>
-<p>Lampu otomatis menyala saat malam dengan sensor LDR.</p>
-<img src="https://via.placeholder.com/600x300?text=Lampu+Solar" alt="Skema">
-<h4>🔧 Komponen</h4>
-<ul>
-  <li>Panel surya mini 5V</li>
-  <li>Baterai 18650</li>
-  <li>Sensor LDR</li>
-  <li>LED 3W warm white</li>
-</ul>`,
-            images: [
-                'https://via.placeholder.com/400x220?text=Lampu+Solar'
-            ],
-            views: 15
-        }
-    ];
+    return []; // Sesuaikan jika ada data default
 }
 
 // ============ LOAD DATA ============
@@ -64,12 +22,7 @@ async function loadProjects() {
         if (response.ok) {
             const jsonData = await response.json();
             if (Array.isArray(jsonData) && jsonData.length > 0) {
-                // Gabungkan dengan data views dari localStorage
-                const viewsData = getViewsFromLocalStorage();
-                projects = jsonData.map(p => ({
-                    ...p,
-                    views: viewsData[p.id] || p.views || 0
-                }));
+                projects = jsonData;
                 console.log('✅ Data dimuat dari file JSON:', projects.length, 'proyek');
                 renderProjects();
                 return;
@@ -103,30 +56,6 @@ async function loadProjects() {
     localStorage.setItem('md8_projects_data', JSON.stringify(projects));
     console.log('✅ Data default digunakan.');
     renderProjects();
-}
-
-// ============ AMBIL VIEWS DARI LOCALSTORAGE ============
-function getViewsFromLocalStorage() {
-    try {
-        const stored = localStorage.getItem('md8_projects_views');
-        if (stored) {
-            return JSON.parse(stored);
-        }
-    } catch (e) {}
-    return {};
-}
-
-// ============ SIMPAN VIEWS KE LOCALSTORAGE ============
-function saveViewsToLocalStorage() {
-    try {
-        const viewsData = {};
-        projects.forEach(p => {
-            viewsData[p.id] = p.views || 0;
-        });
-        localStorage.setItem('md8_projects_views', JSON.stringify(viewsData));
-    } catch (e) {
-        console.error('❌ Gagal menyimpan views:', e);
-    }
 }
 
 // ============ RENDER PROJECTS ============
@@ -165,7 +94,6 @@ function renderProjects() {
                     <div class="excerpt">${excerpt}</div>
                     <div class="meta">
                         <span><i class="fas fa-images"></i> ${project.images ? project.images.length : 0} gambar</span>
-                        <span><i class="fas fa-eye"></i> ${project.views || 0} views</span>
                     </div>
                 </div>
             </div>
@@ -175,6 +103,7 @@ function renderProjects() {
 
 // ============ GET BADGE CLASS ============
 function getBadgeClass(category) {
+    if (!category) return 'badge-project';
     const cat = category.toLowerCase();
     if (cat.includes('plts') || cat.includes('solar')) return 'badge-plts';
     if (cat.includes('iot')) return 'badge-iot';
@@ -198,10 +127,6 @@ function openModal(id) {
 
     currentProjectId = id;
 
-    // Update views
-    project.views = (project.views || 0) + 1;
-    saveViewsToLocalStorage(); // simpan views ke localStorage terpisah
-
     // Header image
     const headerImg = document.getElementById('modalHeaderImage');
     headerImg.src = project.images && project.images.length > 0 
@@ -217,8 +142,7 @@ function openModal(id) {
     badge.textContent = project.category || 'PROJECT';
     badge.className = `badge ${getBadgeClass(project.category)}`;
 
-    // Meta
-    document.getElementById('modalViews').textContent = project.views || 0;
+    // Meta (hanya jumlah gambar, views sudah dihapus)
     document.getElementById('modalImageCount').textContent = project.images ? project.images.length : 0;
 
     // Gallery
@@ -241,9 +165,6 @@ function openModal(id) {
     // Tampilkan modal
     document.getElementById('modalDetail').classList.add('active');
     document.body.style.overflow = 'hidden';
-
-    // Update grid (untuk update views)
-    renderProjects();
 }
 
 // ============ CLOSE MODAL ============
@@ -291,9 +212,9 @@ document.addEventListener('DOMContentLoaded', function() {
     loadProjects();
 });
 
-// Listen perubahan data dari tab lain (hanya untuk localStorage)
+// Listen perubahan data dari tab lain (hanya untuk md8_projects_data)
 window.addEventListener('storage', function(e) {
-    if (e.key === 'md8_projects_data' || e.key === 'md8_projects_views') {
+    if (e.key === 'md8_projects_data') {
         console.log('📡 Data berubah dari tab lain, reload...');
         loadProjects();
     }
